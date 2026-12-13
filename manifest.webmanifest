@@ -1,0 +1,14 @@
+{
+  "name": "Zheng Shangyou 争上游",
+  "short_name": "争上游",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#1b1612",
+  "theme_color": "#1b1612",
+  "icons": [
+    {"src": "icon192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}

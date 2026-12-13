@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="争上游">
+<meta name="theme-color" content="#1b1612">
+<title>Zheng Shangyou 争上游</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon180.png">
+<link rel="icon" href="icon192.png">
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: #1b1612; overflow: hidden;
+    touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  canvas { display: block; touch-action: none; }
+  #load { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; color: #f0e4c8; font: 18px system-ui, sans-serif; gap: 14px; }
+  #load h1 { font-size: 34px; margin: 0; letter-spacing: 2px; }
+  #bar { width: min(60vw, 360px); height: 8px; border-radius: 4px; background: #3a2f26; overflow: hidden; }
+  #fill { height: 100%; width: 0; background: #d6b05c; transition: width .2s; }
+  #msg { font-size: 14px; opacity: .8; text-align: center; padding: 0 20px; }
+</style>
+</head>
+<body>
+<div id="load">
+  <h1>争上游</h1>
+  <div id="bar"><div id="fill"></div></div>
+  <div id="msg">Loading…</div>
+</div>
+<script src="wasm_exec.js"></script>
+<script>
+(async () => {
+  const msg = document.getElementById('msg'), fill = document.getElementById('fill');
+  const zh = (navigator.language || '').startsWith('zh');
+  msg.textContent = zh ? '载入中…' : 'Loading…';
+  // the service worker keeps a copy of the game for offline play; wait for it
+  // to take charge so the first download is the one it keeps
+  if ('serviceWorker' in navigator) {
+    try {
+      await navigator.serviceWorker.register('sw.js');
+      if (!navigator.serviceWorker.controller) {
+        await Promise.race([
+          new Promise(r => navigator.serviceWorker.addEventListener('controllerchange', r, { once: true })),
+          new Promise(r => setTimeout(r, 4000)),
+        ]);
+      }
+    } catch (e) {}
+  }
+  const go = new Go();
+  // testing aid: ?ZSY_LANG=en and the like pass settings to the game
+  const q = new URLSearchParams(location.search);
+  for (const [k, v] of q) if (k.startsWith('ZSY_')) go.env[k] = v;
+  try {
+    // the game is stored compressed (about two thirds the size) and unpacked here
+    if (typeof DecompressionStream === 'undefined')
+      throw new Error(zh ? '浏览器版本太旧，请先更新' : 'this browser is too old; please update it');
+    const res = await fetch('zsy.wasm.gz');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const total = 37584774;
+    const reader = res.body.getReader();
+    const chunks = []; let got = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value); got += value.length;
+      const p = Math.min(1, got / total);
+      fill.style.width = (p * 100).toFixed(1) + '%';
+      msg.textContent = (zh ? '载入中… ' : 'Loading… ') + Math.round(got / 1048576) + ' / ' + Math.round(total / 1048576) + ' MB';
+    }
+    msg.textContent = zh ? '启动中…' : 'Starting…';
+    const wasm = await new Response(new Blob(chunks).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+    chunks.length = 0;
+    const { instance } = await WebAssembly.instantiate(wasm, go.importObject);
+    document.getElementById('load').remove();
+    go.run(instance);
+  } catch (e) {
+    msg.textContent = (zh ? '载入失败，请检查网络后重试。' : 'Could not load the game. Check the connection and try again.') + ' (' + e.message + ')';
+  }
+})();
+</script>
+</body>
+</html>

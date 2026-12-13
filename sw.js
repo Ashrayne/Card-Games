@@ -3,7 +3,7 @@
 // and from the saved copy when there isn't. The game itself, zsy-VERSION.wasm.gz,
 // has the build in its name, so a saved copy is always the right one; older
 // builds are cleared out when a new one takes over.
-const VERSION = 'zsy-20261213181159';
+const VERSION = 'zsy-20261213183520';
 const CACHE = 'zsy-game';
 
 self.addEventListener('install', () => self.skipWaiting());

@@ -29,12 +29,12 @@ self.addEventListener('fetch', e => {
       const hit = await c.match(e.request, { ignoreSearch: true });
       if (hit) return hit;
       const res = await fetch(e.request);
-      if (res.ok) await c.put(e.request, res.clone());
+      if (res.ok) e.waitUntil(c.put(e.request, res.clone()).catch(() => {})); // a full store must not stop the game loading
       return res;
     }
     try {
       const res = await fetch(e.request, { cache: 'no-cache' });
-      if (res.ok) await c.put(e.request, res.clone());
+      if (res.ok) e.waitUntil(c.put(e.request, res.clone()).catch(() => {})); // a full store must not stop the game loading
       return res;
     } catch (err) {
       const hit = await c.match(e.request, { ignoreSearch: true });

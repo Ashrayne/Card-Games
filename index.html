@@ -74,9 +74,9 @@
     // the game is stored compressed (about two thirds the size) and unpacked here
     if (typeof DecompressionStream === 'undefined')
       throw new Error(zh ? '浏览器版本太旧，请先更新' : 'this browser is too old; please update it');
-    const res = await fetch('zsy-20261213183658.wasm.gz');
+    const res = await fetch('zsy-20261213184807.wasm.gz');
     if (!res.ok) throw new Error('HTTP ' + res.status);
-    const total = 38814732;
+    const total = 38814733;
     const reader = res.body.getReader();
     const chunks = []; let got = 0;
     for (;;) {

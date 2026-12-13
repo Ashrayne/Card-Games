@@ -1,6 +1,6 @@
 // Keeps the game on the device so it plays offline. VERSION changes with every
 // build, which makes the phone fetch the new files the next time it's online.
-const VERSION = 'zsy-20261213172829';
+const VERSION = 'zsy-20261213173502';
 const FILES = ['./', 'index.html', 'wasm_exec.js', 'manifest.webmanifest', 'icon180.png', 'icon192.png', 'icon512.png'];
 
 self.addEventListener('install', e => {
